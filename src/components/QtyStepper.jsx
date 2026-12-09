@@ -31,8 +31,8 @@ export default function QtyStepper({ product: p, quantity, block = false }) {
   };
   const dec = () => (quantity <= 1
     ? run(() => remove(p.id), `Removed from cart: ${p.title}`)
-    : run(() => setQty(p.id, quantity - 1)));
-  const inc = () => run(() => setQty(p.id, quantity + 1));
+    : run(() => setQty(p.id, quantity - 1), `Reduced: ${p.title} (${quantity - 1} in cart)`));
+  const inc = () => run(() => setQty(p.id, quantity + 1), `Added to cart: ${p.title} (${quantity + 1} in cart)`);
 
   return (
     <div className={`stepper ${block ? 'stepper-block' : ''}`} role="group" aria-label={`${p.title} quantity in cart`}>
