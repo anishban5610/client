@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
+import { useToast } from '../../context/ToastContext.jsx';
 import { Alert } from '../../components/common.jsx';
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD;
@@ -23,6 +24,7 @@ async function uploadImage(file) {
 export default function ProductForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [f, setF] = useState({
     title: '', description: '', price: '', category: '', stock: '', tags: '', images: '',
     delivery_available: true, pickup_available: false, pickup_address: '', delivery_fee: '0', is_active: true,
@@ -45,6 +47,7 @@ export default function ProductForm() {
       const added = [];
       for (const file of files) added.push(await uploadImage(file));
       setUrls([...urls, ...added]);
+      toast.success(`${added.length} photo${added.length > 1 ? 's' : ''} uploaded ✓`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -75,9 +78,11 @@ export default function ProductForm() {
     };
     try {
       await (id ? api.updateProduct(id, body) : api.createProduct(body));
+      toast.success(id ? 'Product updated ✓' : 'Product added ✓');
       navigate('/seller/products');
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
       setBusy(false);
     }
   };

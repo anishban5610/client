@@ -9,6 +9,6 @@ export default defineConfig({
     // which makes http://127.0.0.1:5173 refuse connections.
     host: '127.0.0.1',
     port: 5173,
-    proxy: { '/api': process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000' },
+    proxy: { '/api': { target: process.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000', ws: true } },
   },
 });

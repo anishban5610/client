@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { Alert, Fulfillment, Img, money } from '../components/common.jsx';
 
 export default function Cart() {
   const { cart, setQty, remove } = useCart();
   const navigate = useNavigate();
+  const toast = useToast();
   const [error, setError] = useState('');
 
-  const run = (fn) => fn().then(() => setError('')).catch((e) => setError(e.message));
+  const run = (fn, done) => fn().then(() => { setError(''); if (done) toast.success(done); }).catch((e) => { setError(e.message); toast.error(e.message); });
 
   if (!cart.groups.length) {
     return <div className="center"><h1>Your cart is empty</h1><Link to="/" className="btn">Start shopping</Link></div>;
@@ -36,7 +38,7 @@ export default function Cart() {
               <input type="number" className="qty" min="1" max={p.stock} value={quantity}
                 onChange={(e) => run(() => setQty(p.id, Math.max(1, Number(e.target.value) || 1)))} />
               <strong className="line-total">{money(line_total)}</strong>
-              <button className="link bad" onClick={() => run(() => remove(p.id))}>Remove</button>
+              <button className="link bad" onClick={() => run(() => remove(p.id), `Removed from cart: ${p.title}`)}>Remove</button>
             </div>
           ))}
           <div className="row end"><span className="muted">Subtotal</span> <strong>{money(g.subtotal)}</strong></div>

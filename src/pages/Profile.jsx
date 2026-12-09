@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { Alert } from '../components/common.jsx';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
+  const toast = useToast();
   const seller = user.role === 'admin';
   const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: user.city || '' });
   const [pw, setPw] = useState({ current_password: '', new_password: '' });
@@ -18,6 +20,7 @@ export default function Profile() {
     try {
       setUser((await api.updateMe(body)).user);
       setMsg({ kind: 'success', text: 'Profile saved.' });
+      toast.success('Profile saved ✓');
     } catch (err) {
       setMsg({ kind: 'error', text: err.message });
     }
@@ -29,6 +32,7 @@ export default function Profile() {
       await api.changePassword(pw);
       setPw({ current_password: '', new_password: '' });
       setPwMsg({ kind: 'success', text: 'Password updated.' });
+      toast.success('Password updated ✓');
     } catch (err) {
       setPwMsg({ kind: 'error', text: err.message });
     }

@@ -1,14 +1,18 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import NotificationBell from './NotificationBell.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { cart } = useCart();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const out = () => {
     logout();
+    toast.success('Logged out');
     navigate('/');
   };
 
@@ -35,6 +39,7 @@ export default function Navbar() {
         <div className="nav-right">
           {user ? (
             <>
+              <NotificationBell />
               <Link to="/profile" className="muted">{user.name} <small>({user.role})</small></Link>
               <button className="btn btn-ghost" onClick={out}>Log out</button>
             </>

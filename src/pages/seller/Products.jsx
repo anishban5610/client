@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
+import { useToast } from '../../context/ToastContext.jsx';
 import { Alert, Img, money } from '../../components/common.jsx';
 
 export default function SellerProducts() {
   const [items, setItems] = useState([]);
+  const toast = useToast();
   const [error, setError] = useState('');
   const load = useCallback(() => { api.sellerProducts().then((r) => setItems(r.items)).catch((e) => setError(e.message)); }, []);
   useEffect(load, [load]);
 
-  const toggle = (p) => api.updateProduct(p.id, { is_active: !p.is_active }).then(load).catch((e) => setError(e.message));
-  const remove = (p) => window.confirm(`Remove "${p.title}" from the store?`) && api.deleteProduct(p.id).then(load).catch((e) => setError(e.message));
+  const fail = (e) => { setError(e.message); toast.error(e.message); };
+  const toggle = (p) => api.updateProduct(p.id, { is_active: !p.is_active })
+    .then(() => { toast.success(p.is_active ? `Hidden: ${p.title}` : `Now visible: ${p.title}`); load(); }).catch(fail);
+  const remove = (p) => window.confirm(`Remove "${p.title}" from the store?`) && api.deleteProduct(p.id)
+    .then(() => { toast.success(`Removed: ${p.title}`); load(); }).catch(fail);
 
   return (
     <div>

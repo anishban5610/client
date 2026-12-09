@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { Fulfillment, Img, Stars, money } from './common.jsx';
 
@@ -9,17 +10,23 @@ export default function ProductCard({ product: p }) {
   const { user } = useAuth();
   const { add } = useCart();
   const navigate = useNavigate();
-  const [msg, setMsg] = useState('');
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState(false);
 
   const onAdd = async () => {
     if (!user) return navigate('/login', { state: { from: `/product/${p.id}` } });
+    setBusy(true);
     try {
       await add(p.id, 1);
-      setMsg('Added ✓');
+      toast.success(`Added to cart: ${p.title}`);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
     } catch (e) {
-      setMsg(e.message);
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
     }
-    setTimeout(() => setMsg(''), 2000);
   };
 
   return (
@@ -36,7 +43,7 @@ export default function ProductCard({ product: p }) {
         </div>
         <small className="muted">by {p.seller_name}</small>
         {user?.role !== 'admin' && (
-          <button className="btn btn-block" disabled={p.stock < 1} onClick={onAdd}>{msg || 'Add to cart'}</button>
+          <button className="btn btn-block" disabled={p.stock < 1 || busy} onClick={onAdd}>{busy ? 'Adding…' : added ? '✓ Added to cart' : 'Add to cart'}</button>
         )}
       </div>
     </article>

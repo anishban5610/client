@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+import Celebration from '../components/Celebration.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { Alert, money } from '../components/common.jsx';
 
@@ -10,12 +12,14 @@ export default function Checkout() {
   const { user } = useAuth();
   const { cart, refresh } = useCart();
   const navigate = useNavigate();
+  const toast = useToast();
   const [choice, setChoice] = useState({}); // seller_id -> 'delivery' | 'pickup'
   const [addr, setAddr] = useState({ full_name: user.name, phone: user.phone || '', line1: '', line2: '', city: user.city || '', state: '', postal_code: '', ...(user.default_address || {}) });
   const [phone, setPhone] = useState(user.phone || '');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
 
   // default each seller to delivery when possible, else pickup
   useEffect(() => {
@@ -26,6 +30,7 @@ export default function Checkout() {
     });
   }, [cart.groups]);
 
+  if (done) return <Celebration message="Bought!" sub="Your order has been placed. Pay cash on delivery / pickup." onDone={() => navigate('/orders', { state: { placed: true } })} />;
   if (!cart.groups.length) return <div className="center"><h1>Nothing to check out</h1><Link to="/" className="btn">Shop</Link></div>;
 
   const needsAddress = Object.values(choice).includes('delivery');
@@ -43,10 +48,11 @@ export default function Checkout() {
         phone: needsAddress ? addr.phone : phone,
         delivery_address: needsAddress ? addr : undefined,
       });
-      await refresh();
-      navigate('/orders', { state: { placed: true } });
+      setDone(true);
+      refresh();
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
       setBusy(false);
       refresh();
     }

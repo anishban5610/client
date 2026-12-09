@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { Alert } from '../components/common.jsx';
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const [form, setForm] = useState({ role: 'buyer', name: '', username: '', email: '', password: '', phone: '', city: '', admin_pin: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,9 +22,11 @@ export default function Register() {
       if (!seller) delete body.admin_pin;
       else delete body.city;
       const user = await register(body);
+      toast.success(`Account created. Welcome, ${user.name}!`);
       navigate(user.role === 'admin' ? '/seller/products/new' : '/', { replace: true });
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
       setBusy(false);
     }
   };

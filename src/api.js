@@ -81,6 +81,10 @@ export const api = {
   checkout: (b) => post('/api/orders/checkout', b),
   orders: (params) => get('/api/orders', params),
   cancelOrder: (id) => post(`/api/orders/${id}/cancel`),
+  // notifications
+  notifications: () => get('/api/notifications'),
+  readNotification: (id) => post(`/api/notifications/${id}/read`),
+  readAllNotifications: () => post('/api/notifications/read-all'),
   // seller
   sellerStats: () => get('/api/seller/stats'),
   sellerProducts: () => get('/api/seller/products'),

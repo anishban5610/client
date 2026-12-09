@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { Alert } from '../components/common.jsx';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
   const location = useLocation();
   const [form, setForm] = useState({ identifier: '', password: '' });
   const [error, setError] = useState('');
@@ -16,9 +18,11 @@ export default function Login() {
     setBusy(true);
     try {
       const user = await login(form.identifier, form.password);
+      toast.success(`Welcome back, ${user.name}`);
       navigate(location.state?.from || (user.role === 'admin' ? '/seller' : '/'), { replace: true });
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
       setBusy(false);
     }
   };
