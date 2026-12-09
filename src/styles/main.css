@@ -112,3 +112,8 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 1rem; 
 .bell-item { display: grid; gap: .15rem; text-align: left; width: 100%; padding: .6rem .7rem; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font: inherit; color: inherit; border-top: 1px solid var(--line); }
 .bell-item:hover { background: #f1f5f9; } .bell-item.unread { background: #eff6ff; font-weight: 600; }
 .cancel-form { background: #fff7f7; }
+
+/* cart quantity stepper */
+.stepper { display: inline-flex; align-items: center; border: 2px solid var(--brand); border-radius: 10px; overflow: hidden; } .stepper-block { display: flex; justify-content: space-between; }
+.stepper-btn { width: 2.6rem; height: 2.3rem; border: 0; background: var(--brand); color: #fff; font-size: 1.15rem; cursor: pointer; } .stepper-btn:disabled { opacity: .45; cursor: not-allowed; }
+.stepper-qty { min-width: 2.6rem; text-align: center; font-weight: 700; flex: 1; }

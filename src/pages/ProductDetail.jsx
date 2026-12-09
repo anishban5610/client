@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import QtyStepper, { useCartQty } from '../components/QtyStepper.jsx';
 import { Alert, Fulfillment, Img, Stars, money, when } from '../components/common.jsx';
 
 export default function ProductDetail() {
@@ -13,6 +14,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
+  const inCart = useCartQty(id);
   const [p, setP] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [qty, setQty] = useState(1);
@@ -66,11 +68,18 @@ export default function ProductDetail() {
           <p>{p.stock > 0 ? <span className="ok">{p.stock} in stock</span> : <span className="bad">Out of stock</span>}</p>
 
           {user?.role !== 'admin' && p.stock > 0 && (
-            <div className="row">
-              <input type="number" min="1" max={p.stock} value={qty} className="qty"
-                onChange={(e) => setQty(Math.max(1, Math.min(p.stock, Number(e.target.value) || 1)))} />
-              <button className="btn" disabled={adding} onClick={onAdd}>{adding ? 'Adding…' : 'Add to cart'}</button>
-            </div>
+            inCart > 0 ? (
+              <div className="row">
+                <QtyStepper product={p} quantity={inCart} />
+                <span className="ok">✓ In your cart</span>
+              </div>
+            ) : (
+              <div className="row">
+                <input type="number" min="1" max={p.stock} value={qty} className="qty"
+                  onChange={(e) => setQty(Math.max(1, Math.min(p.stock, Number(e.target.value) || 1)))} />
+                <button className="btn" disabled={adding} onClick={onAdd}>{adding ? 'Adding…' : 'Add to cart'}</button>
+              </div>
+            )
           )}
           <Alert kind={msg.kind}>{msg.text}</Alert>
         </div>

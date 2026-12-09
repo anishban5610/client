@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import QtyStepper, { useCartQty } from './QtyStepper.jsx';
 import { Fulfillment, Img, Stars, money } from './common.jsx';
 
 /** Card used in the shop grid. */
@@ -11,8 +12,8 @@ export default function ProductCard({ product: p }) {
   const { add } = useCart();
   const navigate = useNavigate();
   const toast = useToast();
+  const inCart = useCartQty(p.id);
   const [busy, setBusy] = useState(false);
-  const [added, setAdded] = useState(false);
 
   const onAdd = async () => {
     if (!user) return navigate('/login', { state: { from: `/product/${p.id}` } });
@@ -20,8 +21,6 @@ export default function ProductCard({ product: p }) {
     try {
       await add(p.id, 1);
       toast.success(`Added to cart: ${p.title}`);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 2000);
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -43,7 +42,9 @@ export default function ProductCard({ product: p }) {
         </div>
         <small className="muted">by {p.seller_name}</small>
         {user?.role !== 'admin' && (
-          <button className="btn btn-block" disabled={p.stock < 1 || busy} onClick={onAdd}>{busy ? 'Adding…' : added ? '✓ Added to cart' : 'Add to cart'}</button>
+          inCart > 0
+            ? <QtyStepper product={p} quantity={inCart} block />
+            : <button className="btn btn-block" disabled={p.stock < 1 || busy} onClick={onAdd}>{busy ? 'Adding…' : 'Add to cart'}</button>
         )}
       </div>
     </article>
