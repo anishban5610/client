@@ -35,7 +35,7 @@ export default function ProductCard({ product: p }) {
           {p.stock > 0 ? <small className="ok">{p.stock} in stock</small> : <small className="bad">Out of stock</small>}
         </div>
         <small className="muted">by {p.seller_name}</small>
-        {user?.role !== 'seller' && (
+        {user?.role !== 'admin' && (
           <button className="btn btn-block" disabled={p.stock < 1} onClick={onAdd}>{msg || 'Add to cart'}</button>
         )}
       </div>

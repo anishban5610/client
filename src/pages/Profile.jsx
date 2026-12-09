@@ -5,7 +5,7 @@ import { Alert } from '../components/common.jsx';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
-  const seller = user.role === 'seller';
+  const seller = user.role === 'admin';
   const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: user.city || '', shop_name: user.shop_name || '', shop_description: user.shop_description || '' });
   const [pw, setPw] = useState({ current_password: '', new_password: '' });
   const [msg, setMsg] = useState({ kind: 'success', text: '' });

@@ -57,7 +57,7 @@ export default function ProductDetail() {
           <p className="muted">💵 Pay with cash on delivery / at pickup</p>
           <p>{p.stock > 0 ? <span className="ok">{p.stock} in stock</span> : <span className="bad">Out of stock</span>}</p>
 
-          {user?.role !== 'seller' && p.stock > 0 && (
+          {user?.role !== 'admin' && p.stock > 0 && (
             <div className="row">
               <input type="number" min="1" max={p.stock} value={qty} className="qty"
                 onChange={(e) => setQty(Math.max(1, Math.min(p.stock, Number(e.target.value) || 1)))} />

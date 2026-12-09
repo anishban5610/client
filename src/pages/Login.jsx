@@ -16,7 +16,7 @@ export default function Login() {
     setBusy(true);
     try {
       const user = await login(form.email, form.password);
-      navigate(location.state?.from || (user.role === 'seller' ? '/seller' : '/'), { replace: true });
+      navigate(location.state?.from || (user.role === 'admin' ? '/seller' : '/'), { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);

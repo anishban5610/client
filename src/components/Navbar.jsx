@@ -24,7 +24,7 @@ export default function Navbar() {
               <NavLink to="/cart">Cart{cart.item_count > 0 && <span className="pill">{cart.item_count}</span>}</NavLink>
             </>
           )}
-          {user?.role === 'seller' && (
+          {user?.role === 'admin' && (
             <>
               <NavLink to="/seller" end>Dashboard</NavLink>
               <NavLink to="/seller/products">Products</NavLink>

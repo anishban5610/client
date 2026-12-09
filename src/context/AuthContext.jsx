@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 
 /**
  * Provides `{ user, loading, login, register, logout, setUser }`.
- * `user` is null when logged out; `user.role` is 'buyer' or 'seller'.
+ * `user` is null when logged out; `user.role` is 'buyer' or 'admin'.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
