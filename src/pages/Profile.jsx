@@ -6,15 +6,15 @@ import { Alert } from '../components/common.jsx';
 export default function Profile() {
   const { user, setUser } = useAuth();
   const seller = user.role === 'admin';
-  const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: user.city || '', shop_name: user.shop_name || '', shop_description: user.shop_description || '' });
+  const [form, setForm] = useState({ name: user.name, phone: user.phone || '', city: user.city || '' });
   const [pw, setPw] = useState({ current_password: '', new_password: '' });
   const [msg, setMsg] = useState({ kind: 'success', text: '' });
   const [pwMsg, setPwMsg] = useState({ kind: 'success', text: '' });
 
   const save = async (e) => {
     e.preventDefault();
-    const body = { name: form.name, phone: form.phone, city: form.city };
-    if (seller) Object.assign(body, { shop_name: form.shop_name, shop_description: form.shop_description });
+    const body = { name: form.name, phone: form.phone };
+    if (!seller) body.city = form.city;
     try {
       setUser((await api.updateMe(body)).user);
       setMsg({ kind: 'success', text: 'Profile saved.' });
@@ -39,19 +39,13 @@ export default function Profile() {
     <div className="narrow">
       <form className="card form" onSubmit={save}>
         <h1>My profile</h1>
-        <p className="muted">{user.email} · {user.role} account</p>
+        <p className="muted">@{user.username || user.name}{user.email ? ` · ${user.email}` : ''} · {user.role} account</p>
         <Alert kind={msg.kind}>{msg.text}</Alert>
         <label>Name<input required value={form.name} onChange={set('name')} /></label>
         <div className="row">
           <label>Phone<input value={form.phone} onChange={set('phone')} /></label>
-          <label>City<input value={form.city} onChange={set('city')} /></label>
+          {!seller && <label>City<input value={form.city} onChange={set('city')} /></label>}
         </div>
-        {seller && (
-          <>
-            <label>Shop name<input required minLength={2} value={form.shop_name} onChange={set('shop_name')} /></label>
-            <label>Shop description<textarea rows="2" value={form.shop_description} onChange={set('shop_description')} /></label>
-          </>
-        )}
         <button className="btn">Save</button>
       </form>
 

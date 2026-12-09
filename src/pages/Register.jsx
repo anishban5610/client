@@ -6,7 +6,7 @@ import { Alert } from '../components/common.jsx';
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ role: 'buyer', name: '', email: '', password: '', phone: '', city: '', shop_name: '', shop_description: '', admin_pin: '' });
+  const [form, setForm] = useState({ role: 'buyer', name: '', username: '', email: '', password: '', phone: '', city: '', admin_pin: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -17,7 +17,8 @@ export default function Register() {
     setBusy(true);
     try {
       const body = { ...form };
-      if (!seller) { delete body.shop_name; delete body.shop_description; delete body.admin_pin; }
+      if (!seller) delete body.admin_pin;
+      else delete body.city;
       const user = await register(body);
       navigate(user.role === 'admin' ? '/seller/products/new' : '/', { replace: true });
     } catch (err) {
@@ -35,20 +36,14 @@ export default function Register() {
       </div>
       <Alert>{error}</Alert>
       <label>Full name<input required value={form.name} onChange={set('name')} /></label>
-      <label>Email<input type="email" required autoComplete="email" value={form.email} onChange={set('email')} /></label>
+      <label>Username{seller ? '' : ' (optional)'}<input required={seller} minLength={3} maxLength={30} autoComplete="username" value={form.username} onChange={set('username')} />
+        <small className="muted">{seller ? 'Letters, digits, _ or . — starts with a letter.' : "Leave blank and we'll create one from your name."}</small></label>
+      <label>Email{seller ? ' (or phone below)' : ''}<input type="email" required={!seller} autoComplete="email" value={form.email} onChange={set('email')} /></label>
+      <label>Phone{seller ? ' (or email above)' : ' (optional)'}<input type="tel" required={seller && !form.email} value={form.phone} onChange={set('phone')} /></label>
       <label>Password<input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set('password')} />
         <small className="muted">At least 8 characters with a letter and a digit.</small></label>
-      <div className="row">
-        <label>Phone<input type="tel" value={form.phone} onChange={set('phone')} /></label>
-        <label>City<input value={form.city} onChange={set('city')} /></label>
-      </div>
-      {seller && (
-        <>
-          <label>Admin PIN<input type="password" required autoComplete="off" value={form.admin_pin} onChange={set('admin_pin')} /></label>
-          <label>Store name<input required minLength={2} value={form.shop_name} onChange={set('shop_name')} /></label>
-          <label>Store description<textarea rows="2" value={form.shop_description} onChange={set('shop_description')} /></label>
-        </>
-      )}
+      {!seller && <label>City<input value={form.city} onChange={set('city')} /></label>}
+      {seller && <label>Admin PIN<input type="password" required autoComplete="off" value={form.admin_pin} onChange={set('admin_pin')} /></label>}
       <button className="btn btn-block" disabled={busy}>{busy ? 'Creating…' : 'Sign up'}</button>
       <p className="muted">Already registered? <Link to="/login">Log in</Link></p>
     </form>

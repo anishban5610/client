@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
       loading,
       setUser,
       logout,
-      login: async (email, password) => accept(await api.login({ email, password })),
+      login: async (identifier, password) => accept(await api.login({ identifier, password })),
       register: async (data) => accept(await api.register(data)),
     }),
     [user, loading, logout],
