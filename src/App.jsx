@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
+import PaletteSwitcher from './components/PaletteSwitcher.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import Browse from './pages/Browse.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="*" element={<p className="center muted">Page not found.</p>} />
         </Routes>
       </main>
+      {import.meta.env.DEV && <PaletteSwitcher />}
       <footer className="footer no-print">Marketly · Cash on delivery · Delivery or pickup</footer>
     </>
   );

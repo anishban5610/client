@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import HeroRibbons from '../components/HeroRibbons.jsx';
+import Carousel from '../components/Carousel.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { Alert } from '../components/common.jsx';
 
@@ -32,6 +34,11 @@ export default function Browse() {
     setParams(next);
   };
 
+  const [featured, setFeatured] = useState([]);
+  useEffect(() => {
+    api.products({ sort: 'newest', limit: 6 }).then((d) => setFeatured(d.items.filter((x) => x.images?.[0]))).catch(() => {});
+  }, []);
+
   useEffect(() => {
     api.categories().then(setFacets).catch(() => {});
   }, []);
@@ -47,7 +54,22 @@ export default function Browse() {
   const clear = () => { setQ(''); setPrice({ min: '', max: '' }); setParams({}); };
   const hasFilters = [...params.keys()].some((k) => k !== 'page');
 
+  const showHero = !hasFilters && page === 1;
+
   return (
+    <>
+    {showHero && (
+      <section className="hero">
+        <HeroRibbons />
+        <div className="hero-text">
+          <span className="hero-eyebrow">Official store</span>
+          <h1>Good things, delivered to your door.</h1>
+          <p>Browse the latest from Aternos — fresh arrivals, honest prices, and tracking on every order.</p>
+          <div className="hero-perks"><span>🚚 Delivery &amp; pickup</span><span>💵 Pay on delivery</span><span>📦 Live order tracking</span></div>
+        </div>
+        <Carousel products={featured} />
+      </section>
+    )}
     <div className="shop">
       <aside className="filters card">
         <div className="row between"><h3>Filters</h3>{hasFilters && <button className="link" onClick={clear}>Clear all</button>}</div>
@@ -122,5 +144,6 @@ export default function Browse() {
         )}
       </section>
     </div>
+    </>
   );
 }
