@@ -90,7 +90,7 @@ export default function ProductDetail() {
         {!reviews.length && <p className="muted">No reviews yet. Buyers can review after their order is delivered.</p>}
         {reviews.map((r) => (
           <div key={r.id} className="card review">
-            <Stars value={r.rating} /> <strong>{r.user_name}</strong> <small className="muted">{when(r.updated_at || r.created_at)}{r.updated_at && r.updated_at !== r.created_at ? ' (edited)' : ''}</small>
+            <Stars value={r.rating} /> <strong>{r.user_name}</strong> <small className="muted">{when(r.updated_at || r.created_at)}{r.edited ? ' (edited)' : ''}</small>
             <p>{r.comment}</p>
           </div>
         ))}

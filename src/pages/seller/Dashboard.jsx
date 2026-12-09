@@ -9,7 +9,7 @@ export default function SellerDashboard() {
   useEffect(() => { api.sellerStats().then(setS).catch((e) => setError(e.message)); }, []);
 
   if (!s) return error ? <Alert>{error}</Alert> : <p className="muted">Loading…</p>;
-  const open = s.orders_by_status.placed + s.orders_by_status.confirmed + s.orders_by_status.out_for_delivery + s.orders_by_status.ready_for_pickup;
+  const open = s.orders_by_status.placed + s.orders_by_status.confirmed + s.orders_by_status.shipped + s.orders_by_status.ready_for_pickup;
 
   return (
     <div>

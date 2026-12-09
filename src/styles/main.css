@@ -75,7 +75,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 1rem; 
 .review-form { width: 100%; } .review-form input { flex: 1; min-width: 160px; } .review-form select { width: 80px; }
 .badge { padding: .15rem .65rem; border-radius: 99px; font-size: .8rem; font-weight: 600; background: #e2e8f0; }
 .badge-placed { background: #fef3c7; color: #92400e; } .badge-confirmed { background: #dbeafe; color: #1e40af; }
-.badge-out_for_delivery, .badge-ready_for_pickup { background: #ede9fe; color: #5b21b6; }
+.badge-shipped, .badge-out_for_delivery, .badge-ready_for_pickup { background: #ede9fe; color: #5b21b6; }
 .badge-delivered { background: #dcfce7; color: #166534; } .badge-cancelled { background: #fee2e2; color: #991b1b; }
 
 /* seller */
@@ -89,6 +89,7 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 1rem; 
 }
 
 /* toasts */
+.tracking { background: #f5f3ff; border-radius: 8px; padding: .5rem .8rem; word-break: break-all; }
 .toasts { position: fixed; top: 1rem; right: 1rem; z-index: 1000; display: grid; gap: .5rem; max-width: min(380px, calc(100vw - 2rem)); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 10px; background: #0f172a; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; animation: toast-in .25s ease-out; }
 .toast-icon { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: #334155; }

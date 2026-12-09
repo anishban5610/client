@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { Alert, Stars, StatusBadge, money, when } from '../components/common.jsx';
+import { Alert, Stars, StatusBadge, Tracking, money, when } from '../components/common.jsx';
 
 /** One review per product: shows the saved review with an Edit button, or a form to write it. */
 function ReviewBox({ productId, review, onSaved }) {
@@ -104,6 +104,7 @@ export default function Orders() {
             <span className="muted">Items {money(o.subtotal)} + delivery {money(o.delivery_fee)}</span>
             <strong>Total {money(o.total)}</strong>
           </div>
+          <Tracking order={o} />
           {o.status === 'cancelled' && (
             <Alert>{o.cancelled_by === 'store' ? `Cancelled by the store${o.cancel_reason ? `. Reason: ${o.cancel_reason}` : '.'}` : 'You cancelled this order.'}</Alert>
           )}

@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { Alert, StatusBadge, money, statusLabel, when } from '../../components/common.jsx';
+import { Alert, StatusBadge, Tracking, money, statusLabel, when } from '../../components/common.jsx';
 
 const ACTION = {
-  confirmed: 'Confirm order', out_for_delivery: 'Out for delivery', ready_for_pickup: 'Ready for pickup',
+  confirmed: 'Confirm order', shipped: 'Mark as shipped', ready_for_pickup: 'Ready for pickup',
   delivered: 'Mark delivered & cash received', cancelled: 'Cancel',
 };
 const STOCK_LABEL = { in_stock: 'In stock', low_stock: 'Low stock', out_of_stock: 'Out of stock', removed: 'Removed' };
@@ -21,6 +21,7 @@ export default function SellerOrderDetail() {
   const [store, setStore] = useState(null);
   const [error, setError] = useState('');
   const [cancel, setCancel] = useState(null);
+  const [ship, setShip] = useState(null); // { tracking }
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => api.order(id).then((r) => setO(r.order)).catch((e) => setError(e.message)), [id]);
@@ -28,14 +29,15 @@ export default function SellerOrderDetail() {
 
   if (!o) return error ? <Alert>{error}</Alert> : <p className="muted">Loading…</p>;
 
-  const move = async (next, note) => {
+  const move = async (next, note, tracking) => {
     setBusy(true);
     try {
-      await api.setOrderStatus(o.id, next, note);
+      await api.setOrderStatus(o.id, next, note, tracking);
       await load(); // refresh status, history and live stock
       setCancel(null);
+      setShip(null);
       setError('');
-      toast.success(next === 'cancelled' ? 'Order cancelled; the buyer was notified' : `${ACTION[next]} ✓`);
+      toast.success(next === 'cancelled' ? 'Order cancelled; the buyer was notified' : next === 'shipped' ? 'Marked as shipped; the buyer was notified ✓' : `${ACTION[next]} ✓`);
     } catch (e) {
       setError(e.message);
       toast.error(e.message);
@@ -83,6 +85,7 @@ export default function SellerOrderDetail() {
           <div className="row between"><span className="muted">Cash {o.payment.status === 'paid' ? 'received ✓' : 'to collect'}</span><strong>Total {money(o.total)}</strong></div>
         </section>
 
+        {o.tracking && <section className="card order"><h3>Tracking</h3><Tracking order={o} /></section>}
         <section className="card order">
           <h3>Timeline</h3>
           {o.status_history.map((h, i) => (
@@ -94,11 +97,24 @@ export default function SellerOrderDetail() {
           <div className="row">
             {o.next_statuses.map((n) => (
               <button key={n} className={`btn ${n === 'cancelled' ? 'btn-danger' : ''}`} disabled={busy}
-                onClick={() => (n === 'cancelled' ? setCancel({ reason: '', needsReason: o.status !== 'placed' }) : move(n))}>
-                {busy && n !== 'cancelled' ? 'Updating…' : ACTION[n]}
+                onClick={() => (n === 'cancelled' ? (setShip(null), setCancel({ reason: '', needsReason: o.status !== 'placed' })) : n === 'shipped' ? (setCancel(null), setShip({ tracking: '' })) : move(n))}>
+                {busy && n !== 'cancelled' && n !== 'shipped' ? 'Updating…' : ACTION[n]}
               </button>
             ))}
           </div>
+        )}
+        {ship && (
+          <form className="card form" onSubmit={(e) => { e.preventDefault(); move('shipped', undefined, ship.tracking.trim()); }}>
+            <label>
+              Tracking number or tracking link (required, shown to the buyer)
+              <input autoFocus required maxLength={300} value={ship.tracking} placeholder="e.g. 1Z999AA10123456784 or https://track.example.com/..."
+                onChange={(e) => setShip({ tracking: e.target.value })} />
+            </label>
+            <div className="row">
+              <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Mark as shipped & notify buyer'}</button>
+              <button type="button" className="btn btn-ghost" onClick={() => setShip(null)}>Back</button>
+            </div>
+          </form>
         )}
         {cancel && (
           <form className="card form cancel-form" onSubmit={(e) => { e.preventDefault(); move('cancelled', cancel.reason.trim()); }}>
@@ -126,7 +142,7 @@ export default function SellerOrderDetail() {
             <tr><th>Status</th><td>{statusLabel(o.status)}</td></tr>
             <tr><th>Placed</th><td>{when(timeOf(o, 'placed') || o.created_at)}</td></tr>
             <tr><th>Confirmed</th><td>{timeOf(o, 'confirmed') ? when(timeOf(o, 'confirmed')) : '—'}</td></tr>
-            {timeOf(o, 'out_for_delivery') && <tr><th>Out for delivery</th><td>{when(timeOf(o, 'out_for_delivery'))}</td></tr>}
+            {timeOf(o, 'shipped') && <tr><th>Shipped</th><td>{when(timeOf(o, 'shipped'))}{o.tracking && ` — tracking: ${o.tracking}`}</td></tr>}
             {timeOf(o, 'ready_for_pickup') && <tr><th>Ready for pickup</th><td>{when(timeOf(o, 'ready_for_pickup'))}</td></tr>}
             {timeOf(o, 'delivered') && <tr><th>Delivered</th><td>{when(timeOf(o, 'delivered'))}</td></tr>}
             {timeOf(o, 'cancelled') && <tr><th>Cancelled</th><td>{when(timeOf(o, 'cancelled'))}{o.cancel_reason && ` — ${o.cancel_reason}`}</td></tr>}

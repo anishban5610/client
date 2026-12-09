@@ -96,5 +96,5 @@ export const api = {
   updateProduct: (id, b) => patch(`/api/seller/products/${id}`, b),
   deleteProduct: (id) => del(`/api/seller/products/${id}`),
   sellerOrders: (params) => get('/api/seller/orders', params),
-  setOrderStatus: (id, status, note) => patch(`/api/seller/orders/${id}/status`, { status, note }),
+  setOrderStatus: (id, status, note, tracking) => patch(`/api/seller/orders/${id}/status`, { status, note, tracking }),
 };

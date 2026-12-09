@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import { Alert, StatusBadge, money, statusLabel, when } from '../../components/common.jsx';
 
-const FILTERS = ['', 'placed', 'confirmed', 'out_for_delivery', 'ready_for_pickup', 'delivered', 'cancelled'];
+const FILTERS = ['', 'placed', 'confirmed', 'shipped', 'ready_for_pickup', 'delivered', 'cancelled'];
 
 /** Orders received: one row per order; each opens its own page. */
 export default function SellerOrders() {

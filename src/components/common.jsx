@@ -24,10 +24,23 @@ export function Stars({ value = 0, count }) {
 }
 
 const STATUS_LABEL = {
-  placed: 'Placed', confirmed: 'Confirmed', out_for_delivery: 'Out for delivery',
+  placed: 'Placed', confirmed: 'Confirmed', shipped: 'Shipped', out_for_delivery: 'Shipped',
   ready_for_pickup: 'Ready for pickup', delivered: 'Delivered', cancelled: 'Cancelled',
 };
 export const statusLabel = (s) => STATUS_LABEL[s] || s;
+
+/** Tracking number / link for a shipped order. */
+export function Tracking({ order }) {
+  if (!order.tracking) return null;
+  return (
+    <div className="tracking">
+      📦 {order.tracking_url
+        ? <a href={order.tracking_url} target="_blank" rel="noopener noreferrer">Track your package ↗</a>
+        : <>Tracking number: <strong>{order.tracking}</strong></>}
+      {order.tracking_url && <small className="muted"> ({order.tracking})</small>}
+    </div>
+  );
+}
 
 export function StatusBadge({ status }) {
   return <span className={`badge badge-${status}`}>{statusLabel(status)}</span>;
