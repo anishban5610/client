@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from '../api.js';
+import { api, hasSessionHint, setSessionHint } from '../api.js';
 
 const AuthContext = createContext(null);
 
@@ -9,15 +9,19 @@ const AuthContext = createContext(null);
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(!!getToken());
+  const [loading, setLoading] = useState(hasSessionHint());
 
   const logout = useCallback(() => {
-    setToken(null);
+    setSessionHint(false);
     setUser(null);
   }, []);
+  const signOut = useCallback(() => {
+    api.logout().catch(() => {}); // asks the server to clear the httpOnly cookie
+    logout();
+  }, [logout]);
 
   useEffect(() => {
-    if (!getToken()) return;
+    if (!hasSessionHint()) return;
     api.me().then((r) => setUser(r.user)).catch(logout).finally(() => setLoading(false));
   }, [logout]);
 
@@ -26,8 +30,8 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:expired', logout);
   }, [logout]);
 
-  const accept = ({ token, user: u }) => {
-    setToken(token);
+  const accept = ({ user: u }) => {
+    setSessionHint(true);
     setUser(u);
     return u;
   };
@@ -37,11 +41,11 @@ export function AuthProvider({ children }) {
       user,
       loading,
       setUser,
-      logout,
+      logout: signOut,
       login: async (identifier, password) => accept(await api.login({ identifier, password })),
       register: async (data) => accept(await api.register(data)),
     }),
-    [user, loading, logout],
+    [user, loading, logout, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

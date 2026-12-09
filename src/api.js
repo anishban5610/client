@@ -1,9 +1,10 @@
 /**
  * Thin fetch wrapper for the Flask API.
- * Adds the JWT, serialises JSON and throws `ApiError` with the server's message.
+ * Login lives in an httpOnly cookie set by the server, so no token is ever kept in JavaScript.
+ * Requests go to the same origin (/api/... is proxied to the server by Vercel / Vite).
  */
-const BASE = import.meta.env.VITE_API_URL || '';
-const TOKEN_KEY = 'token';
+const HINT_KEY = 'signed_in'; // non-secret flag: "this browser probably has a session"
+localStorage.removeItem('token'); // tokens used to be stored here; clean up the old insecure copy
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -12,8 +13,8 @@ export class ApiError extends Error {
   }
 }
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+export const hasSessionHint = () => localStorage.getItem(HINT_KEY) === '1';
+export const setSessionHint = (on) => (on ? localStorage.setItem(HINT_KEY, '1') : localStorage.removeItem(HINT_KEY));
 
 /** Remove empty values and build a query string. */
 function toQuery(params = {}) {
@@ -33,13 +34,12 @@ function toQuery(params = {}) {
  */
 export async function request(path, { method = 'GET', body, params } = {}) {
   const headers = {};
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   try {
-    res = await fetch(BASE + path + toQuery(params), {
+    res = await fetch(path + toQuery(params), {
       method,
+      credentials: 'same-origin',
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -48,7 +48,7 @@ export async function request(path, { method = 'GET', body, params } = {}) {
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && token) window.dispatchEvent(new Event('auth:expired'));
+    if (res.status === 401 && hasSessionHint() && !path.startsWith('/api/auth/login')) window.dispatchEvent(new Event('auth:expired'));
     throw new ApiError(data.error || `Request failed (${res.status})`, res.status);
   }
   return data;
@@ -63,6 +63,8 @@ export const api = {
   // auth
   register: (b) => post('/api/auth/register', b),
   login: (b) => post('/api/auth/login', b),
+  logout: () => post('/api/auth/logout'),
+  wsTicket: () => post('/api/ws-ticket'),
   me: () => get('/api/auth/me'),
   updateMe: (b) => patch('/api/auth/me', b),
   changePassword: (b) => post('/api/auth/change-password', b),

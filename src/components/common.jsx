@@ -59,3 +59,22 @@ export function Fulfillment({ delivery, pickup }) {
 export function Alert({ kind = 'error', children }) {
   return children ? <div className={`alert alert-${kind}`} role="alert">{children}</div> : null;
 }
+
+export const passwordProblems = (pw) => [
+  [pw.length >= 8, 'At least 8 characters'],
+  [/[A-Z]/.test(pw), 'An upper-case letter'],
+  [/[a-z]/.test(pw), 'A lower-case letter'],
+  [/\d/.test(pw), 'A number'],
+  [/[^A-Za-z0-9\s]/.test(pw), 'A special character (! @ # $ …)'],
+];
+
+/** Live checklist that ticks off each password rule as the user types. */
+export function PasswordRules({ value }) {
+  return (
+    <ul className="pw-rules" aria-live="polite">
+      {passwordProblems(value).map(([ok, label]) => (
+        <li key={label} className={ok ? 'ok' : ''}>{ok ? '✓' : '○'} {label}</li>
+      ))}
+    </ul>
+  );
+}

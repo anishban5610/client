@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { Alert } from '../components/common.jsx';
+import { Alert, PasswordRules, passwordProblems } from '../components/common.jsx';
 
 export default function Register() {
   const { register } = useAuth();
@@ -16,6 +16,7 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (passwordProblems(form.password).some(([ok]) => !ok)) return toast.error('Password does not meet all the rules yet');
     setBusy(true);
     try {
       const body = { ...form };
@@ -45,7 +46,7 @@ export default function Register() {
       <label>Email{seller ? ' (or phone below)' : ''}<input type="email" required={!seller} autoComplete="email" value={form.email} onChange={set('email')} /></label>
       <label>Phone{seller ? ' (or email above)' : ' (optional)'}<input type="tel" required={seller && !form.email} value={form.phone} onChange={set('phone')} /></label>
       <label>Password<input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={set('password')} />
-        <small className="muted">At least 8 characters with a letter and a digit.</small></label>
+        <PasswordRules value={form.password} /></label>
       {!seller && <label>City<input value={form.city} onChange={set('city')} /></label>}
       {seller && <label>Admin PIN<input type="password" required autoComplete="off" value={form.admin_pin} onChange={set('admin_pin')} /></label>}
       <button className="btn btn-block" disabled={busy}>{busy ? 'Creating…' : 'Sign up'}</button>

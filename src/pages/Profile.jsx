@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { Alert } from '../components/common.jsx';
+import { Alert, PasswordRules, passwordProblems } from '../components/common.jsx';
 
 export default function Profile() {
   const { user, setUser } = useAuth();
@@ -28,6 +28,7 @@ export default function Profile() {
 
   const changePw = async (e) => {
     e.preventDefault();
+    if (passwordProblems(pw.new_password).some(([ok]) => !ok)) return toast.error('Password does not meet all the rules yet');
     try {
       await api.changePassword(pw);
       setPw({ current_password: '', new_password: '' });
@@ -57,7 +58,8 @@ export default function Profile() {
         <h3>Change password</h3>
         <Alert kind={pwMsg.kind}>{pwMsg.text}</Alert>
         <label>Current password<input type="password" required value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} /></label>
-        <label>New password<input type="password" required minLength={8} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} /></label>
+        <label>New password<input type="password" required minLength={8} autoComplete="new-password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} />
+          <PasswordRules value={pw.new_password} /></label>
         <button className="btn">Update password</button>
       </form>
     </div>

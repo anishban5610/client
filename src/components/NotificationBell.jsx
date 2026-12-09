@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, getToken } from '../api.js';
+import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { when } from './common.jsx';
 
 const PING_MS = 25000;
-const wsUrl = () => `${(import.meta.env.VITE_API_URL || window.location.origin).replace(/^http/, 'ws')}/api/ws`;
+// WebSockets can't go through Vercel's proxy, so they connect to the API host directly (VITE_WS_URL).
+const wsUrl = () => `${(import.meta.env.VITE_WS_URL || window.location.origin).replace(/^http/, 'ws')}/api/ws`;
 
 /** Bell with unread badge and dropdown. New notifications arrive instantly over a WebSocket. */
 export default function NotificationBell() {
@@ -32,11 +33,17 @@ export default function NotificationBell() {
     if (!user) { setItems([]); setUnread(0); return undefined; }
     let ws; let pingTimer; let retryTimer; let attempt = 0; let stopped = false;
 
-    const connect = () => {
+    const retry = () => {
+      if (!stopped) retryTimer = setTimeout(connect, Math.min(30000, 1000 * 2 ** attempt++)); // backoff, max 30s
+    };
+    const connect = async () => {
+      let ticket;
+      try { ({ ticket } = await api.wsTicket()); } catch { retry(); return; } // single-use, expires in 30 s
+      if (stopped) return;
       ws = new WebSocket(wsUrl());
       ws.onopen = () => {
         attempt = 0;
-        ws.send(JSON.stringify({ token: getToken() }));
+        ws.send(JSON.stringify({ ticket }));
         load(); // catch up on anything missed while disconnected
         pingTimer = setInterval(() => ws.readyState === WebSocket.OPEN && ws.send('ping'), PING_MS);
       };
@@ -51,8 +58,7 @@ export default function NotificationBell() {
       };
       ws.onclose = () => {
         clearInterval(pingTimer);
-        if (stopped) return;
-        retryTimer = setTimeout(connect, Math.min(30000, 1000 * 2 ** attempt++)); // backoff, max 30s
+        retry();
       };
     };
     connect();
