@@ -226,3 +226,23 @@ form.card.form.narrow > .muted { text-align: center; margin-bottom: 0; }
 .rib-b { animation-duration: 20s; animation-delay: -6s; } .rib-c { animation-duration: 24s; animation-delay: -11s; }
 @keyframes rib-drift { from { transform: translate(-18px, 6px); } to { transform: translate(22px, -8px); } }
 @media (prefers-reduced-motion: reduce) { .rib { animation: none; } }
+
+/* order cards (My orders) */
+.order { padding: 0; overflow: hidden; gap: 0; transition: box-shadow .2s; } .order:hover { box-shadow: var(--shadow); }
+.order-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 1.2rem; color: #fff;
+  background: radial-gradient(260px 90px at 100% 0, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%), linear-gradient(120deg, #09090b, #1f1f24); border-bottom: 2px solid var(--accent); }
+.order-head strong { display: block; letter-spacing: .02em; font-size: 1.02rem; } .order-head small { color: #a1a1aa; }
+.order-body { padding: 1rem 1.2rem 1.2rem; display: grid; gap: .6rem; }
+.order-line { align-items: baseline; } .order-line > span:first-child a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.order-line > span:nth-child(2) { font-weight: 700; }
+.order-meta { font-size: .9rem; }
+.order-total { background: var(--brand-soft); border-radius: var(--radius-sm); padding: .7rem .9rem; } .order-total strong { font-size: 1.1rem; }
+.progress { list-style: none; display: flex; margin: .2rem 0 .6rem; padding: 0; }
+.progress li { flex: 1; display: grid; justify-items: center; gap: .3rem; position: relative; font-size: .76rem; font-weight: 600; color: var(--muted); text-align: center; }
+.progress li::before { content: ''; position: absolute; top: .85rem; left: -50%; right: 50%; height: 3px; background: var(--line); border-radius: 3px; z-index: 0; }
+.progress li:first-child::before { display: none; }
+.progress li.done::before, .progress li.now::before { background: var(--accent); }
+.progress .dot { position: relative; z-index: 1; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; background: var(--card); border: 2px solid var(--line); color: var(--muted); }
+.progress li.done .dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.progress li.now .dot { background: #111; border-color: #111; color: var(--accent-text); box-shadow: 0 0 0 4px var(--accent-ring); }
+.progress li.now, .progress li.done { color: var(--text); }

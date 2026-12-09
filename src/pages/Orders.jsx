@@ -49,6 +49,21 @@ function ReviewBox({ productId, review, onSaved }) {
   );
 }
 
+const STEP_OF = { placed: 0, confirmed: 1, shipped: 2, out_for_delivery: 2, ready_for_pickup: 2, delivered: 3 };
+
+/** Four-step progress bar (placed → confirmed → shipped/ready → delivered). */
+function OrderProgress({ order }) {
+  const steps = ['Placed', 'Confirmed', order.fulfillment === 'delivery' ? 'Shipped' : 'Ready for pickup', 'Delivered'];
+  const at = STEP_OF[order.status] ?? 0;
+  return (
+    <ol className="progress" aria-label={`Order progress: ${steps[at]}`}>
+      {steps.map((label, i) => (
+        <li key={label} className={i < at ? 'done' : i === at ? 'now' : ''}><span className="dot">{i < at ? '✓' : i + 1}</span><span className="lbl">{label}</span></li>
+      ))}
+    </ol>
+  );
+}
+
 export default function Orders() {
   const location = useLocation();
   const toast = useToast();
@@ -81,10 +96,12 @@ export default function Orders() {
       {!loading && !orders.length && <p className="muted">No orders yet. <Link to="/">Go shopping</Link></p>}
       {orders.map((o) => (
         <article key={o.id} className="card order">
-          <div className="row between">
-            <div><strong>{o.order_number}</strong> <span className="muted">· {when(o.created_at)} · {o.seller_name}</span></div>
+          <div className="order-head">
+            <div><strong>{o.order_number}</strong><small>{when(o.created_at)} · {o.seller_name}</small></div>
             <StatusBadge status={o.status} />
           </div>
+          <div className="order-body">
+          {o.status !== 'cancelled' && <OrderProgress order={o} />}
           {o.items.map((i) => (
             <div key={i.product_id} className="order-line">
               <span>{i.quantity} × <Link to={`/product/${i.product_id}`}>{i.title}</Link></span>
@@ -92,7 +109,7 @@ export default function Orders() {
               {o.status === 'delivered' && <ReviewBox productId={i.product_id} review={reviews[i.product_id]} onSaved={(rv) => setReviews((m) => ({ ...m, [i.product_id]: rv }))} />}
             </div>
           ))}
-          <div className="row between muted">
+          <div className="row between muted order-meta">
             <span>
               {o.fulfillment === 'delivery'
                 ? `🚚 Deliver to ${o.delivery_address.line1}, ${o.delivery_address.city}`
@@ -100,7 +117,7 @@ export default function Orders() {
             </span>
             <span>Payment: cash — {o.payment.status === 'paid' ? 'paid ✓' : 'due on receipt'}</span>
           </div>
-          <div className="row between">
+          <div className="row between order-total">
             <span className="muted">Items {money(o.subtotal)} + delivery {money(o.delivery_fee)}</span>
             <strong>Total {money(o.total)}</strong>
           </div>
@@ -109,6 +126,7 @@ export default function Orders() {
             <Alert>{o.cancelled_by === 'store' ? `Cancelled by the store${o.cancel_reason ? `. Reason: ${o.cancel_reason}` : '.'}` : 'You cancelled this order.'}</Alert>
           )}
           {['placed', 'confirmed'].includes(o.status) && <button className="btn btn-danger" disabled={cancelling === o.id} onClick={() => cancel(o.id)}>{cancelling === o.id ? 'Cancelling…' : 'Cancel order'}</button>}
+          </div>
         </article>
       ))}
     </div>
