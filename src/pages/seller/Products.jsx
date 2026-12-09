@@ -19,9 +19,9 @@ export default function SellerProducts() {
 
   return (
     <div>
-      <div className="row between"><h1>My products</h1><Link className="btn" to="/seller/products/new">+ Add product</Link></div>
+      <div className="row between"><h1>Inventory</h1><Link className="btn" to="/seller/products/new">+ Add product</Link></div>
       <Alert>{error}</Alert>
-      {!items.length && <p className="muted">You have no products yet.</p>}
+      {!items.length && <p className="muted">Your inventory is empty.</p>}
       <div className="table card">
         {items.map((p) => (
           <div key={p.id} className={`line ${p.is_active ? '' : 'inactive'}`}>

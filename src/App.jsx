@@ -13,6 +13,7 @@ import SellerDashboard from './pages/seller/Dashboard.jsx';
 import SellerProducts from './pages/seller/Products.jsx';
 import ProductForm from './pages/seller/ProductForm.jsx';
 import SellerOrders from './pages/seller/Orders.jsx';
+import SellerOrderDetail from './pages/seller/OrderDetail.jsx';
 
 /** Route guard: redirects to /login when logged out, home when the role is wrong. */
 function Protected({ role }) {
@@ -49,11 +50,12 @@ export default function App() {
             <Route path="/seller/products/new" element={<ProductForm />} />
             <Route path="/seller/products/:id/edit" element={<ProductForm />} />
             <Route path="/seller/orders" element={<SellerOrders />} />
+            <Route path="/seller/orders/:id" element={<SellerOrderDetail />} />
           </Route>
           <Route path="*" element={<p className="center muted">Page not found.</p>} />
         </Routes>
       </main>
-      <footer className="footer">Marketly · Cash on delivery · Delivery or pickup</footer>
+      <footer className="footer no-print">Marketly · Cash on delivery · Delivery or pickup</footer>
     </>
   );
 }

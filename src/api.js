@@ -71,6 +71,9 @@ export const api = {
   product: (id) => get(`/api/products/${id}`),
   categories: () => get('/api/products/categories'),
   reviews: (id) => get(`/api/products/${id}/reviews`),
+  myReviews: () => get('/api/products/my-reviews'),
+  store: () => get('/api/store'),
+  order: (id) => get(`/api/orders/${id}`),
   addReview: (id, b) => post(`/api/products/${id}/reviews`, b),
   // cart
   cart: () => get('/api/cart'),

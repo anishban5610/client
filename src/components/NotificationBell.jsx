@@ -75,7 +75,7 @@ export default function NotificationBell() {
       setUnread((c) => Math.max(0, c - 1));
       api.readNotification(n.id).catch(() => {});
     }
-    if (n.order_id) navigate(user.role === 'admin' ? '/seller/orders' : '/orders');
+    if (n.order_id) navigate(user.role === 'admin' ? `/seller/orders/${n.order_id}` : '/orders');
   };
   const readAll = async () => {
     setItems((l) => l.map((x) => ({ ...x, read: true })));

@@ -17,7 +17,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="nav">
+    <header className="nav no-print">
       <div className="container nav-inner">
         <Link to="/" className="brand">Marketly</Link>
         <nav className="nav-links">
@@ -31,7 +31,7 @@ export default function Navbar() {
           {user?.role === 'admin' && (
             <>
               <NavLink to="/seller" end>Dashboard</NavLink>
-              <NavLink to="/seller/products">Products</NavLink>
+              <NavLink to="/seller/products">Inventory</NavLink>
               <NavLink to="/seller/orders">Orders</NavLink>
             </>
           )}

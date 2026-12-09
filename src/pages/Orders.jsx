@@ -2,33 +2,49 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api } from '../api.js';
 import { useToast } from '../context/ToastContext.jsx';
-import { Alert, StatusBadge, money, when } from '../components/common.jsx';
+import { Alert, Stars, StatusBadge, money, when } from '../components/common.jsx';
 
-function ReviewForm({ productId, onDone }) {
+/** One review per product: shows the saved review with an Edit button, or a form to write it. */
+function ReviewBox({ productId, review, onSaved }) {
   const toast = useToast();
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [msg, setMsg] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [rating, setRating] = useState(review?.rating || 5);
+  const [comment, setComment] = useState(review?.comment || '');
+  const [busy, setBusy] = useState(false);
+
+  const startEdit = () => { setRating(review.rating); setComment(review.comment || ''); setEditing(true); };
   const submit = async (e) => {
     e.preventDefault();
+    setBusy(true);
     try {
-      await api.addReview(productId, { rating, comment });
-      setMsg('Thanks for your review!');
-      toast.success('Review submitted');
-      onDone?.();
+      const { review: saved } = await api.addReview(productId, { rating, comment });
+      onSaved(saved);
+      setEditing(false);
+      toast.success(review ? 'Review updated ✓' : 'Review submitted ✓');
     } catch (err) {
-      setMsg(err.message);
       toast.error(err.message);
+    } finally {
+      setBusy(false);
     }
   };
+
+  if (review && !editing) {
+    return (
+      <div className="review-saved">
+        <Stars value={review.rating} /> <small className="muted">Your review{review.edited ? ' (edited)' : ''}</small>
+        {review.comment && <p>{review.comment}</p>}
+        <button className="link" onClick={startEdit}>Edit review</button>
+      </div>
+    );
+  }
   return (
     <form className="row review-form" onSubmit={submit}>
-      <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
+      <select value={rating} onChange={(e) => setRating(Number(e.target.value))} aria-label="Rating">
         {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}★</option>)}
       </select>
-      <input placeholder="Comment (optional)" value={comment} onChange={(e) => setComment(e.target.value)} />
-      <button className="btn btn-ghost">Review</button>
-      {msg && <small className="muted">{msg}</small>}
+      <input placeholder="Comment (optional)" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={2000} />
+      <button className="btn btn-ghost" disabled={busy}>{busy ? 'Saving…' : review ? 'Save changes' : 'Submit review'}</button>
+      {review && <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)}>Cancel</button>}
     </form>
   );
 }
@@ -37,6 +53,7 @@ export default function Orders() {
   const location = useLocation();
   const toast = useToast();
   const [cancelling, setCancelling] = useState('');
+  const [reviews, setReviews] = useState({}); // product_id -> my review
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -45,6 +62,9 @@ export default function Orders() {
     api.orders().then((r) => setOrders(r.orders)).catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
+  useEffect(() => {
+    api.myReviews().then((r) => setReviews(Object.fromEntries(r.reviews.map((x) => [x.product_id, x])))).catch(() => {});
+  }, []);
 
   const cancel = async (id) => {
     if (!window.confirm('Cancel this order?')) return;
@@ -69,7 +89,7 @@ export default function Orders() {
             <div key={i.product_id} className="order-line">
               <span>{i.quantity} × <Link to={`/product/${i.product_id}`}>{i.title}</Link></span>
               <span>{money(i.line_total)}</span>
-              {o.status === 'delivered' && <ReviewForm productId={i.product_id} />}
+              {o.status === 'delivered' && <ReviewBox productId={i.product_id} review={reviews[i.product_id]} onSaved={(rv) => setReviews((m) => ({ ...m, [i.product_id]: rv }))} />}
             </div>
           ))}
           <div className="row between muted">
