@@ -3,6 +3,22 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api.js';
 import { Alert } from '../../components/common.jsx';
 
+const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD;
+const PRESET = import.meta.env.VITE_CLOUDINARY_PRESET;
+const MAX_IMAGES = 8;
+const MAX_BYTES = 5 * 1024 * 1024;
+
+/** Upload one image file to Cloudinary (unsigned preset) and return its https URL. */
+async function uploadImage(file) {
+  const body = new FormData();
+  body.append('file', file);
+  body.append('upload_preset', PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, { method: 'POST', body });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.secure_url) throw new Error(data.error?.message || 'Image upload failed');
+  return data.secure_url;
+}
+
 /** Create (`/seller/products/new`) or edit (`/seller/products/:id/edit`) a product. */
 export default function ProductForm() {
   const { id } = useParams();
@@ -13,6 +29,28 @@ export default function ProductForm() {
   });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const urls = f.images.split(/\r?\n/).map((t) => t.trim()).filter(Boolean);
+  const setUrls = (list) => setF((prev) => ({ ...prev, images: list.join('\n') }));
+
+  const onFiles = async (e) => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    setError('');
+    if (urls.length + files.length > MAX_IMAGES) return setError(`At most ${MAX_IMAGES} images per product.`);
+    const bad = files.find((x) => !x.type.startsWith('image/') || x.size > MAX_BYTES);
+    if (bad) return setError(`${bad.name}: must be an image under 5 MB.`);
+    setUploading(true);
+    try {
+      const added = [];
+      for (const file of files) added.push(await uploadImage(file));
+      setUrls([...urls, ...added]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   useEffect(() => {
     if (!id) return;
@@ -58,7 +96,27 @@ export default function ProductForm() {
         <label>Category<input required value={f.category} onChange={set('category')} placeholder="e.g. Kitchen" /></label>
       </div>
       <label>Tags (comma separated)<input value={f.tags} onChange={set('tags')} /></label>
-      <label>Image URLs (one per line)<textarea rows="3" value={f.images} onChange={set('images')} /></label>
+      <div className="form-group">
+        <span>Photos</span>
+        {urls.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '6px 0' }}>
+            {urls.map((u, i) => (
+              <div key={u} style={{ position: 'relative' }}>
+                <img src={u} alt="" style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 8 }} />
+                <button type="button" aria-label="Remove photo" onClick={() => setUrls(urls.filter((_, j) => j !== i))}
+                  style={{ position: 'absolute', top: 2, right: 2, borderRadius: '50%', border: 0, cursor: 'pointer' }}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {CLOUD && PRESET ? (
+          <input type="file" accept="image/*" multiple disabled={uploading || urls.length >= MAX_IMAGES} onChange={onFiles} />
+        ) : (
+          <small className="muted">Photo upload isn't configured; paste image URLs below.</small>
+        )}
+        {uploading && <small className="muted"> Uploading…</small>}
+        <label>Or paste image URLs (one per line)<textarea rows="2" value={f.images} onChange={set('images')} /></label>
+      </div>
 
       <fieldset>
         <legend>Fulfilment</legend>
@@ -69,7 +127,7 @@ export default function ProductForm() {
       </fieldset>
 
       <label className="check"><input type="checkbox" checked={f.is_active} onChange={set('is_active')} /> Visible in the store</label>
-      <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save product'}</button>
+      <button className="btn" disabled={busy || uploading}>{busy ? 'Saving…' : 'Save product'}</button>
     </form>
   );
 }
